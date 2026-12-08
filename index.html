@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeFix Booking</title>
+<meta name="claude:search" content="A booking site for home repair work with a login page, a workers page with a details page for each plumber and electrician, a booking page to pick a job, worker, date and time slot, and a bookings page with search and status filters. Light blue and white theme, like a home services app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday service app, calm, clean and trustworthy
+   IDEA a tradesman's work order: job, worker, slot, address, stamped confirmed
+   PICTURE the booking flow and worker cards themselves; a live work-order card fills as you choose
+   COLOUR white ground, light sky blue bands, one strong blue for actions, navy ink (fixed light palette, as asked)
+   TYPE Barlow Condensed for titles and big times, Barlow for text
+   LAYOUT laptop: steps left, sticky work order right; phone: header, steps, order */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0c2a47;--mute:#4f6782;--sky:#e3f1fd;--sky2:#c9e4fb;--blue:#1b7fd6;--blueD:#0f63ad;--line:#cfe0f0;--ok:#137a3e;--bad:#b42318;--water:#1b7fd6;--spark:#b77900}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+a{color:var(--blueD)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:var(--sky);border-bottom:1px solid var(--sky2)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font:700 26px "Barlow Condensed",sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand svg{width:34px;height:34px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs a{color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
+.tabs a:hover{background:var(--sky2)}
+.tabs a[aria-current=page]{background:var(--blue);color:#fff}
+.count{background:#0c2a4714;border-radius:999px;padding:0 8px;font-size:14px}
+.tabs a[aria-current=page] .count{background:#ffffff33}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hero{padding-block:14px 28px;display:flex;flex-wrap:wrap;align-items:end;gap:12px 32px}
+.hero h1{font-size:clamp(34px,5vw,50px);text-wrap:balance;max-width:17ch}
+.hero p{margin:0;max-width:46ch;color:var(--mute);font-size:17px}
+main{padding-block:28px 56px;min-height:60vh}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:32px;align-items:start}
+.step{margin-bottom:30px}
+.step h2{font-size:26px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.step h2 small{font:500 15px Barlow,sans-serif;color:var(--mute)}
+.card{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.card:hover{border-color:var(--blue)}
+.card[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue) inset;background:var(--sky)}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.svc .card{display:flex;align-items:center;gap:14px;padding:16px}
+.svc svg{width:56px;height:56px;flex:none}
+.svc b{display:block;font:700 26px "Barlow Condensed",sans-serif}
+.svc span{color:var(--mute);font-size:15px}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.jobs .card{padding:12px 14px;min-height:64px}
+.jobs b{display:block;font-weight:600}
+.price{white-space:nowrap;font-variant-numeric:tabular-nums}
+.jobs .price{color:var(--mute);font-size:15px}
+.workers{display:grid;gap:10px}
+.wk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 20px "Barlow Condensed",sans-serif;color:#fff;flex:none}
+.wk b{font-size:18px}
+.meta{color:var(--mute);font-size:15px}
+.fee{text-align:right;font-size:15px;color:var(--mute)}
+.fee strong{display:block;font-size:18px;color:var(--ink)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.days .card{flex:none;width:76px;text-align:center;padding:8px 4px;scroll-snap-align:start}
+.days small{display:block;color:var(--mute);font-size:14px}
+.days b{display:block;font:700 28px "Barlow Condensed",sans-serif}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:12px}
+.slots .card{text-align:center;padding:10px 6px;white-space:nowrap}
+.slots .card:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+aside{position:sticky;top:16px}
+.order{border:1.5px solid var(--sky2);border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:0 6px 20px #1b7fd614}
+.order .top{background:var(--blue);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.order .top h2{font-size:24px}
+.order dl{margin:0;padding:6px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px}
+.order dt{color:var(--mute);font-size:15px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.order dd{margin:0;padding:7px 0;border-bottom:1px dashed var(--line);text-align:right;font-weight:600}
+.order .sum{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px;background:var(--sky)}
+.order .sum strong{font:700 34px "Barlow Condensed",sans-serif}
+form{padding:16px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.ph{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.ph span{padding:0 10px;color:var(--mute);font-weight:500}
+.ph input{border:0;border-radius:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,120px);gap:10px}
+.err{color:var(--bad);font-size:14px;font-weight:500;margin:0}
+.btn{font:700 20px "Barlow Condensed",sans-serif;background:var(--blue);color:#fff;border:0;border-radius:12px;min-height:52px;cursor:pointer;width:100%;display:grid;place-items:center;text-decoration:none;padding:0 18px}
+.btn:hover{background:var(--blueD)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);font:600 15px Barlow,sans-serif;min-height:44px;width:auto}
+.btn.ghost:hover{border-color:var(--blue)}
+.who{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--sky);font-size:15px;border-top:1px solid var(--sky2)}
+.who b{font-weight:600}
+.who a{margin-left:auto;white-space:nowrap}
+.done{padding:22px 16px;text-align:center;display:grid;gap:10px;justify-items:center}
+.stamp{border:3px solid var(--ok);color:var(--ok);font:700 28px "Barlow Condensed",sans-serif;padding:4px 16px;border-radius:8px;transform:rotate(-4deg)}
+.login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;align-items:center;background:var(--sky);border-radius:24px;padding:clamp(20px,4vw,48px)}
+.login h1{font-size:clamp(36px,5vw,52px);margin-bottom:10px;text-wrap:balance}
+.login .pane{background:#fff;border-radius:18px;box-shadow:0 10px 30px #1b7fd61f}
+.login .pane form{padding:24px}
+.scene{width:100%;max-width:420px;margin-top:18px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.wcard{display:grid;gap:10px;border:1.5px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:inherit;background:#fff}
+.wcard:hover{border-color:var(--blue);box-shadow:0 6px 18px #1b7fd61a}
+.wcard .hd{display:flex;gap:12px;align-items:center}
+.wcard b{font:700 22px "Barlow Condensed",sans-serif;display:block}
+.tag{display:inline-block;font-size:14px;font-weight:600;border-radius:999px;padding:1px 10px;background:var(--sky)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar input{max-width:320px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:600 15px Barlow,sans-serif;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:32px;align-items:start}
+.prof .head{display:flex;gap:18px;align-items:center;background:var(--sky);border-radius:20px;padding:22px;margin-bottom:22px}
+.prof .head .av{width:84px;height:84px;font-size:36px}
+.prof h1{font-size:clamp(32px,4.5vw,46px)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:24px}
+.facts div{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.facts small{display:block;color:var(--mute);font-size:14px}
+.facts strong{font:700 24px "Barlow Condensed",sans-serif}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;color:var(--mute)}
+td.r,th.r{text-align:right}
+.av7{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:4px;font-size:14px;align-items:center}
+.av7 span{white-space:nowrap}
+.av7 i{display:block;height:28px;border-radius:6px;background:var(--blue)}
+.av7 i.b{background:var(--line)}
+.av7 .h{color:var(--mute);text-align:center}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:var(--blue)}
+.legend i.b{background:var(--line)}
+.blist{display:grid;gap:12px}
+.bk{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;align-items:start}
+.bk .when b{display:block;font:700 30px "Barlow Condensed",sans-serif;line-height:1}
+.bk .when span{color:var(--mute);font-size:15px;white-space:nowrap}
+.bk h3{font-size:22px}
+.bk p{margin:2px 0;font-size:15px;color:var(--mute)}
+.bk p strong{color:var(--ink);font-weight:600}
+.acts{display:flex;flex-direction:column;gap:8px;align-items:end}
+.pill{font-size:14px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pill.up{background:var(--sky2);color:var(--blueD)}
+.pill.done{background:#137a3e1f;color:var(--ok)}
+.pill.cx{background:#b423181a;color:var(--bad)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--mute)}
+footer{background:var(--sky);border-top:1px solid var(--sky2);color:var(--mute);padding-block:22px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.hide{display:none!important}
+.water{color:var(--water)}
+.spark{color:var(--spark)}
+@media(max-width:900px){.grid,.prof,.login{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:600px){.svc{grid-template-columns:minmax(0,1fr)}.wk{grid-template-columns:auto minmax(0,1fr)}.wk .fee{grid-column:2;text-align:left}.wk .fee strong{display:inline;margin-right:6px}.bk{grid-template-columns:minmax(0,1fr)}.acts{flex-direction:row;align-items:center;flex-wrap:wrap}.tabs a{padding:6px 10px}.prof .head{flex-direction:column;align-items:start}}
+@media(prefers-reduced-motion:no-preference){.stamp{animation:st .35s ease-out}@keyframes st{from{transform:rotate(-12deg) scale(1.6);opacity:0}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#book"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#1b7fd6"/><path d="M11 27l9-9m0 0a5 5 0 1 1 5-6l-3 3 2 2 3-3a5 5 0 0 1-6 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>HomeFix</a>
+    <nav class="tabs"><a href="#workers" id="tW">Workers</a><a href="#book" id="tB">Book</a><a href="#bookings" id="tL">Bookings <span class="count" id="cnt">0</span></a><a href="#login" id="tA">Log in</a></nav>
+  </div>
+  <div class="wrap hero" id="hero">
+    <h1>Book a plumber or electrician near you</h1>
+    <p>Pick the job, choose a worker and a time slot. Pay by UPI or cash after the work is done.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="vLogin" class="hide">
+    <div class="login">
+      <div>
+        <h1>Log in to book and track your jobs</h1>
+        <p class="meta" style="font-size:17px;margin:0">Use your mobile number. Your name and number are filled in on every booking, and your bookings are kept in one place.</p>
+        <svg class="scene" viewBox="0 0 420 170" aria-hidden="true">
+          <rect x="0" y="150" width="420" height="20" rx="10" fill="#c9e4fb"/>
+          <path d="M40 150V70l70-45 70 45v80z" fill="#fff"/><path d="M110 25l70 45v80h-70z" fill="#eef6fe"/><path d="M30 76l80-56 80 56" fill="none" stroke="#1b7fd6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="92" y="104" width="36" height="46" rx="4" fill="#1b7fd6"/><rect x="58" y="88" width="24" height="22" rx="3" fill="#c9e4fb"/><rect x="140" y="88" width="24" height="22" rx="3" fill="#c9e4fb"/>
+          <g transform="translate(250 40)"><rect x="0" y="0" width="120" height="110" rx="14" fill="#fff"/><path d="M0 14a14 14 0 0 1 14-14h92a14 14 0 0 1 14 14v16H0z" fill="#1b7fd6"/><rect x="14" y="44" width="70" height="8" rx="4" fill="#c9e4fb"/><rect x="14" y="62" width="60" height="8" rx="4" fill="#c9e4fb"/><rect x="14" y="80" width="44" height="8" rx="4" fill="#c9e4fb"/><circle cx="96" cy="84" r="14" fill="none" stroke="#137a3e" stroke-width="4"/><path d="M89 84l5 5 9-10" fill="none" stroke="#137a3e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+        </svg>
+      </div>
+      <div class="pane">
+        <form id="lf" novalidate>
+          <h2 style="font-size:30px">Log in</h2>
+          <label for="lName">Your name<input id="lName" autocomplete="name"></label>
+          <label for="lPhone">Mobile number<span class="ph"><span>+91</span><input id="lPhone" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98xxxxxxxx"></span></label>
+          <p class="err" id="lerr" role="alert"></p>
+          <button class="btn" type="submit">Continue</button>
+          <p class="note" style="margin:0">This first version does not send an OTP yet. A real launch would check the number with a one-time code.</p>
+        </form>
+        <div id="lout" class="hide" style="padding:24px;display:grid;gap:12px">
+          <h2 style="font-size:30px">You're logged in</h2>
+          <p style="margin:0" id="loutTxt"></p>
+          <a class="btn" href="#book">Book a job</a>
+          <a class="btn ghost" href="#bookings" style="width:100%">My bookings</a>
+          <button class="btn ghost" type="button" id="logout" style="width:100%">Log out</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vWorkers" class="hide">
+    <h1 style="font-size:clamp(34px,5vw,48px);margin-bottom:6px">Our workers</h1>
+    <p class="meta" style="margin:0 0 16px">Plumbers and electricians on the team. Open a profile to see jobs, prices and free slots.</p>
+    <div class="bar"><input id="wq" type="search" placeholder="Search name, area or language" aria-label="Search workers"><div class="chips" id="wflt"></div></div>
+    <div class="wgrid" id="wgrid"></div>
+    <p class="note">Workers, areas and prices are sample data for this first version (Bengaluru, INR).</p>
+  </section>
+
+  <section id="vProfile" class="hide"></section>
+
+  <section id="vBook" class="hide">
+    <div class="grid">
+      <div>
+        <div class="step"><h2>1. What do you need?</h2><div class="svc" id="svc"></div></div>
+        <div class="step"><h2>2. Pick the job <small>starting prices</small></h2><div class="jobs" id="jobs"></div></div>
+        <div class="step"><h2>3. Choose a worker <small><a href="#workers">see full profiles</a></small></h2><div class="workers" id="workers"></div></div>
+        <div class="step"><h2>4. Date and time</h2><div class="days" id="days"></div><div class="slots" id="slots"></div><p class="note" id="slotNote"></p></div>
+        <p class="note">Workers, areas and prices are sample data for this first version (Bengaluru, INR).</p>
+      </div>
+      <aside>
+        <div class="order">
+          <div class="top"><h2>Work order</h2></div>
+          <div id="orderBody">
+            <dl id="odl"></dl>
+            <div class="sum"><span>Estimate<br><small class="note" style="margin:0">final price after inspection</small></span><strong class="price" id="est"></strong></div>
+            <div class="who" id="who"></div>
+            <form id="f" novalidate>
+              <label for="fAddr">Address<textarea id="fAddr" autocomplete="street-address"></textarea></label>
+              <div class="two"><label for="fArea">Area<input id="fArea" placeholder="e.g. Indiranagar"></label><label for="fPin">PIN code<input id="fPin" inputmode="numeric" maxlength="6"></label></div>
+              <label for="fNote">Describe the problem (optional)<textarea id="fNote" placeholder="Kitchen tap dripping since last week"></textarea></label>
+              <p class="err" id="ferr" role="alert"></p>
+              <button class="btn" type="submit" id="fBtn">Confirm booking</button>
+            </form>
+          </div>
+          <div class="done hide" id="done"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="vList" class="hide">
+    <h1 style="font-size:clamp(34px,5vw,48px);margin-bottom:14px" id="lHead">Bookings</h1>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search name, phone or booking ID" aria-label="Search bookings">
+      <div class="chips" id="flt"></div>
+      <div class="chips" id="scope"></div>
+    </div>
+    <div class="blist" id="blist"></div>
+    <p class="note" id="mode"></p>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>HomeFix · plumbing and electrical repairs at home</span><span>Help: +91 80 5555 0123 (sample)</span></div></footer>
+
+<script>
+{
+const SVC={
+  plumbing:{name:'Plumbing',role:'Plumber',sub:'Leaks, taps, drains, heaters',cls:'water',icon:'<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="currentColor" opacity=".14"/><path d="M12 22h18a8 8 0 0 1 8 8v4h-7v-3a2 2 0 0 0-2-2H12z" fill="currentColor"/><rect x="18" y="15" width="6" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="13" width="14" height="3" rx="1.5" fill="currentColor"/><path d="M34.5 38c0 3-2 5-2 6.5a2 2 0 0 0 4 0c0-1.5-2-3.5-2-6.5z" fill="currentColor"/></svg>'},
+  electrical:{name:'Electrical',role:'Electrician',sub:'Wiring, fans, lights, MCB',cls:'spark',icon:'<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="currentColor" opacity=".16"/><path d="M31 9L16 31h10l-3 16 17-23H30z" fill="currentColor"/></svg>'}
+};
+const JOBS=[
+  ['p1','plumbing','Leaking tap or mixer',249],['p2','plumbing','Pipe leak repair',399],['p3','plumbing','Toilet flush repair',449],['p4','plumbing','Drain or sink blockage',599],['p5','plumbing','Water heater install',799],['p6','plumbing','Motor or pump repair',699],
+  ['e1','electrical','Switch or socket repair',199],['e2','electrical','Ceiling fan install',299],['e3','electrical','Light fitting',249],['e4','electrical','MCB or DB fault',499],['e5','electrical','Wiring fault finding',599],['e6','electrical','Inverter install',899]
+].map(([id,svc,name,price])=>({id,svc,name,price}));
+const WORKERS=[
+  {id:'w1',svc:'plumbing',name:'Ravi Kumar',yrs:8,lang:'Kannada, Hindi, English',areas:'Indiranagar, Domlur, HAL',fee:199,c:'#1b7fd6',about:'Handles everyday leaks and fittings in apartments and independent houses. Carries common tap, valve and pipe spares.',skills:['p1','p2','p3','p4']},
+  {id:'w2',svc:'plumbing',name:'Salim P.',yrs:12,lang:'Malayalam, Kannada, Hindi',areas:'Koramangala, HSR, BTM',fee:249,c:'#0f8a9c',about:'Senior plumber for heaters, pumps and full bathroom fittings. Good for bigger or repeat problems.',skills:['p2','p3','p4','p5','p6']},
+  {id:'w3',svc:'plumbing',name:'Manjunath G.',yrs:5,lang:'Kannada, Tamil',areas:'Jayanagar, JP Nagar',fee:149,c:'#3b5bdb',about:'Quick small repairs at a lower visit charge. Best for taps, flushes and blocked sinks.',skills:['p1','p3','p4']},
+  {id:'w4',svc:'electrical',name:'Suresh Naik',yrs:10,lang:'Kannada, Konkani, English',areas:'Whitefield, Marathahalli',fee:199,c:'#a86a00',about:'Electrician for wiring faults, distribution boards and safety checks in new flats.',skills:['e1','e4','e5','e6']},
+  {id:'w5',svc:'electrical',name:'Arjun Das',yrs:6,lang:'Bengali, Hindi, English',areas:'Indiranagar, Koramangala',fee:179,c:'#c0392b',about:'Fans, lights and switch boards. Neat installs with clean cable finishing.',skills:['e1','e2','e3']},
+  {id:'w6',svc:'electrical',name:'Imran Sheikh',yrs:9,lang:'Urdu, Hindi, Kannada',areas:'Hebbal, RT Nagar, Yelahanka',fee:229,c:'#6b3fa0',about:'Inverters, MCB trips and full-house fault finding.',skills:['e2','e3','e4','e5','e6']}
+];
+const SLOTS=[['09','9 – 11 AM'],['11','11 AM – 1 PM'],['13','1 – 3 PM'],['15','3 – 5 PM'],['17','5 – 7 PM']];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromKey=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
+const fmtDay=k=>fromKey(k).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const slotLabel=s=>(SLOTS.find(x=>x[0]===s)||[,s])[1];
+const days=[...Array(10)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return key(d)});
+const LS='homefix.bookings.v1',LU='homefix.user.v1';
+let bookings=[],db=null,mode='local',user=null;
+try{bookings=JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){bookings=[]}
+try{user=JSON.parse(localStorage.getItem(LU)||'null')}catch(e){user=null}
+const st={svc:'plumbing',job:'p1',worker:'w1',date:days[1],slot:'11',filter:'upcoming',q:'',scope:'mine',wsvc:'all',wq:'',after:null};
+
+const slotPast=(d,s)=>{const n=new Date();return d===key(n)&&Number(s)<=n.getHours()+1};
+const taken=(w,d,s)=>bookings.some(b=>b.worker===w&&b.date===d&&b.slot===s&&b.status!=='cancelled');
+const freeSlots=(w,d)=>SLOTS.filter(([s])=>!taken(w,d,s)&&!slotPast(d,s));
+const nextFree=w=>{for(const d of days){const f=freeSlots(w,d);if(f.length)return d===days[0]?'today '+f[0][1].split(' – ')[0]:fmtDay(d)}return 'fully booked'};
+const job=()=>JOBS.find(j=>j.id===st.job), wk=()=>WORKERS.find(w=>w.id===st.worker);
+const doneJobs=w=>bookings.filter(b=>b.worker===w&&b.status==='done').length;
+const avatar=w=>`<span class="av" style="background:${w.c}">${w.name[0]}</span>`;
+
+function renderBook(){
+  $('svc').innerHTML=Object.entries(SVC).map(([k,s])=>`<button type="button" class="card" data-svc="${k}" aria-pressed="${st.svc===k}"><span class="${s.cls}">${s.icon}</span><span><b>${s.name}</b><span>${s.sub}</span></span></button>`).join('');
+  $('jobs').innerHTML=JOBS.filter(j=>j.svc===st.svc).map(j=>`<button type="button" class="card" data-job="${j.id}" aria-pressed="${st.job===j.id}"><b>${j.name}</b><span class="price">from ${inr(j.price)}</span></button>`).join('');
+  $('workers').innerHTML=WORKERS.filter(w=>w.svc===st.svc).map(w=>`<button type="button" class="card wk" data-wk="${w.id}" aria-pressed="${st.worker===w.id}">${avatar(w)}<span><b>${w.name}</b><span class="meta"><br>${w.yrs} yrs experience · ${w.lang}<br>Covers ${w.areas}</span></span><span class="fee"><strong class="price">${inr(w.fee)}</strong>visit charge<br>Next free: ${nextFree(w.id)}</span></button>`).join('');
+  $('days').innerHTML=days.map((d,i)=>{const dt=fromKey(d);const full=!freeSlots(st.worker,d).length;return `<button type="button" class="card" data-day="${d}" aria-pressed="${st.date===d}"><small>${i===0?'Today':i===1?'Tmrw':dt.toLocaleDateString('en-IN',{weekday:'short'})}</small><b>${dt.getDate()}</b><small>${dt.toLocaleDateString('en-IN',{month:'short'})}${full?' · full':''}</small></button>`}).join('');
+  $('slots').innerHTML=SLOTS.map(([s,l])=>{const off=taken(st.worker,st.date,s)||slotPast(st.date,s);return `<button type="button" class="card" data-slot="${s}" aria-pressed="${st.slot===s&&!off}" ${off?'disabled':''}>${l}</button>`}).join('');
+  const nf=freeSlots(st.worker,st.date).length;
+  $('slotNote').textContent=nf?`${nf} of ${SLOTS.length} slots free with ${wk().name} on ${fmtDay(st.date)}. Crossed-out slots are booked or past.`:`${wk().name} is fully booked on ${fmtDay(st.date)}. Try another day or worker.`;
+  renderOrder();
+}
+function slotOk(){return st.slot&&!taken(st.worker,st.date,st.slot)&&!slotPast(st.date,st.slot)}
+function renderOrder(){
+  const j=job(),w=wk();
+  $('odl').innerHTML=[['Service',SVC[st.svc].name],['Job',j.name],['Worker',w.name],['Date',fmtDay(st.date)],['Time',slotOk()?slotLabel(st.slot):'Pick a slot'],['Job price',`<span class="price">from ${inr(j.price)}</span>`],['Visit charge',`<span class="price">${inr(w.fee)}</span>`],['Payment','UPI or cash after job']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('est').textContent=inr(j.price+w.fee);
+  $('who').innerHTML=user?`<span>Booking as <b>${esc(user.name)}</b>, +91 ${esc(user.phone)}</span><a href="#login">Change</a>`:`<span>Log in with your mobile number to confirm.</span><a href="#login">Log in</a>`;
+  $('fBtn').textContent=user?'Confirm booking':'Log in and confirm';
+}
+function pickSvc(s){st.svc=s;st.job=JOBS.find(j=>j.svc===s).id;st.worker=WORKERS.find(w=>w.svc===s).id;fixSlot()}
+function pickWorker(id){const w=WORKERS.find(x=>x.id===id);if(!w)return;st.svc=w.svc;st.worker=w.id;if(!w.skills.includes(st.job))st.job=w.skills[0];fixSlot()}
+function fixSlot(){if(!slotOk()){const f=freeSlots(st.worker,st.date);st.slot=f.length?f[0][0]:null}}
+function showOrder(){$('orderBody').classList.remove('hide');$('done').classList.add('hide')}
+
+$('vBook').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-svc],button[data-job],button[data-wk],button[data-day],button[data-slot]');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.svc)pickSvc(d.svc);else if(d.job)st.job=d.job;else if(d.wk){st.worker=d.wk;fixSlot()}else if(d.day){st.date=d.day;fixSlot()}else if(d.slot)st.slot=d.slot;
+  showOrder();renderBook();
+});
+
+const newId=()=>'HF'+Date.now().toString(36).slice(-5).toUpperCase()+Math.floor(Math.random()*36).toString(36).toUpperCase();
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=id=>$(id).value.trim();
+  const errs=[];
+  if(!v('fAddr'))errs.push('your address');
+  if(!/^[1-9]\d{5}$/.test(v('fPin')))errs.push('a 6-digit PIN code');
+  if(!slotOk())errs.push('a free time slot');
+  if(errs.length){$('ferr').textContent='Please add '+errs.join(', ')+'.';return}
+  $('ferr').textContent='';
+  if(!user){st.after='book';location.hash='#login';return}
+  const j=job(),w=wk();
+  const b={id:newId(),svc:st.svc,job:j.name,price:j.price,worker:w.id,workerName:w.name,fee:w.fee,date:st.date,slot:st.slot,name:user.name,phone:user.phone,addr:v('fAddr'),area:v('fArea'),pin:v('fPin'),note:v('fNote'),status:'upcoming',created:new Date().toISOString()};
+  $('fBtn').disabled=true;
+  try{await save(b)}catch(err){$('ferr').textContent='Could not save the booking. Please try again.';$('fBtn').disabled=false;return}
+  $('fBtn').disabled=false;$('fNote').value='';
+  $('orderBody').classList.add('hide');
+  const d=$('done');d.classList.remove('hide');
+  d.innerHTML=`<span class="stamp">Confirmed</span><h3 style="font-size:26px">Booking ${esc(b.id)}</h3><p style="margin:0">${esc(w.name)} will visit on <strong>${esc(fmtDay(b.date))}, ${esc(slotLabel(b.slot))}</strong> for ${esc(j.name.toLowerCase())}.</p><p class="note" style="margin:0">Estimate ${inr(j.price+w.fee)}. Pay after the job.</p><a class="btn" href="#bookings">See my bookings</a><button class="btn ghost" type="button" id="again">Book another job</button>`;
+  $('again').onclick=()=>{showOrder();fixSlot();renderBook()};
+});
+
+async function save(b){
+  if(db){await db.collection('bookings').doc(b.id).set(b);return}
+  bookings.push(b);persist();renderAll();
+}
+async function setStatus(id,s){
+  if(db){await db.collection('bookings').doc(id).update({status:s});return}
+  const b=bookings.find(x=>x.id===id);if(b){b.status=s;persist();renderAll()}
+}
+function persist(){try{localStorage.setItem(LS,JSON.stringify(bookings))}catch(e){}}
+
+function renderLogin(){
+  $('lf').classList.toggle('hide',!!user);$('lout').classList.toggle('hide',!user);
+  if(user)$('loutTxt').textContent=`Logged in as ${user.name}, +91 ${user.phone}.`;
+  $('tA').textContent=user?user.name.split(' ')[0]:'Log in';
+}
+$('lf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('lName').value.trim(),phone=$('lPhone').value.trim();
+  const errs=[];if(!name)errs.push('your name');if(!/^[6-9]\d{9}$/.test(phone))errs.push('a 10-digit mobile number');
+  if(errs.length){$('lerr').textContent='Please add '+errs.join(' and ')+'.';return}
+  $('lerr').textContent='';user={name,phone};
+  try{localStorage.setItem(LU,JSON.stringify(user))}catch(err){}
+  renderAll();
+  const to=st.after==='book'?'#book':'#bookings';st.after=null;location.hash=to;
+});
+$('logout').addEventListener('click',()=>{user=null;try{localStorage.removeItem(LU)}catch(e){}$('lf').reset();renderAll();route()});
+
+function renderWorkers(){
+  $('wflt').innerHTML=[['all','All'],['plumbing','Plumbers'],['electrical','Electricians']].map(([k,l])=>`<button type="button" data-w="${k}" aria-pressed="${st.wsvc===k}">${l}</button>`).join('');
+  const q=st.wq.toLowerCase();
+  const list=WORKERS.filter(w=>(st.wsvc==='all'||w.svc===st.wsvc)&&(!q||[w.name,w.areas,w.lang].join(' ').toLowerCase().includes(q)));
+  $('wgrid').innerHTML=list.length?list.map(w=>`<a class="wcard" href="#worker-${w.id}"><span class="hd">${avatar(w)}<span><b>${w.name}</b><span class="tag ${SVC[w.svc].cls}">${SVC[w.svc].role}</span></span></span><span class="meta">${w.yrs} yrs experience · ${w.lang}<br>Covers ${w.areas}</span><span class="meta"><strong class="price" style="color:var(--ink)">${inr(w.fee)}</strong> visit charge · next free ${nextFree(w.id)}</span></a>`).join(''):`<div class="empty">No workers match that search.</div>`;
+}
+$('wflt').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(b){st.wsvc=b.dataset.w;renderWorkers()}});
+$('wq').addEventListener('input',e=>{st.wq=e.target.value;renderWorkers()});
+
+function renderProfile(id){
+  const w=WORKERS.find(x=>x.id===id),v=$('vProfile');
+  if(!w){v.innerHTML='<div class="empty">Worker not found. <a href="#workers">See all workers</a></div>';return}
+  const jobs=JOBS.filter(j=>w.skills.includes(j.id)),next7=days.slice(0,7);
+  const free=next7.reduce((n,d)=>n+freeSlots(w.id,d).length,0);
+  const grid=`<div class="av7"><span></span>${SLOTS.map(s=>`<span class="h">${s[1].split(' – ')[0]}</span>`).join('')}${next7.map(d=>`<span>${d===days[0]?'Today':fmtDay(d)}</span>${SLOTS.map(([s])=>{const ok=!taken(w.id,d,s)&&!slotPast(d,s);return `<i class="${ok?'':'b'}" title="${ok?'Free':'Booked or past'}"></i>`}).join('')}`).join('')}</div><div class="legend"><span><i></i>Free</span><span><i class="b"></i>Booked or past</span></div>`;
+  v.innerHTML=`<p style="margin:0 0 14px"><a href="#workers">← All workers</a></p>
+  <div class="prof"><div>
+    <div class="head">${avatar(w)}<div><h1>${w.name}</h1><p class="meta" style="margin:4px 0 0"><span class="tag ${SVC[w.svc].cls}">${SVC[w.svc].role}</span> · Covers ${w.areas}</p></div></div>
+    <div class="facts"><div><small>Experience</small><strong>${w.yrs} years</strong></div><div><small>Visit charge</small><strong class="price">${inr(w.fee)}</strong></div><div><small>Free slots, 7 days</small><strong>${free}</strong></div><div><small>Jobs done here</small><strong>${doneJobs(w.id)}</strong></div></div>
+    <h2 style="font-size:26px;margin-bottom:8px">About</h2><p style="margin:0 0 6px;max-width:62ch">${w.about}</p><p class="meta" style="margin:0 0 24px">Speaks ${w.lang}</p>
+    <h2 style="font-size:26px;margin-bottom:8px">Jobs and starting prices</h2>
+    <div class="scroll"><table><thead><tr><th>Job</th><th class="r">Job</th><th class="r">With visit</th><th></th></tr></thead><tbody>${jobs.map(j=>`<tr><td>${j.name}</td><td class="r price">${inr(j.price)}</td><td class="r price">${inr(j.price+w.fee)}</td><td class="r"><button class="btn ghost" data-bookjob="${j.id}" data-bookw="${w.id}">Book</button></td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <aside><div class="order"><div class="top"><h2>Availability</h2><span>next 7 days</span></div><div style="padding:16px">${grid}<button class="btn" style="margin-top:16px" data-bookw="${w.id}">Book ${w.name.split(' ')[0]}</button></div></div></aside></div>
+  <p class="note">Sample worker profile for this first version.</p>`;
+}
+$('vProfile').addEventListener('click',e=>{const b=e.target.closest('button[data-bookw]');if(!b)return;pickWorker(b.dataset.bookw);if(b.dataset.bookjob)st.job=b.dataset.bookjob;showOrder();location.hash='#book'});
+
+const FLT=[['upcoming','Upcoming'],['done','Done'],['cancelled','Cancelled'],['all','All']];
+function renderList(){
+  const mine=user&&st.scope==='mine';
+  const base=mine?bookings.filter(b=>b.phone===user.phone):bookings;
+  $('cnt').textContent=(user?bookings.filter(b=>b.phone===user.phone):bookings).filter(b=>b.status==='upcoming').length;
+  $('lHead').textContent=mine?'My bookings':'All bookings';
+  $('scope').innerHTML=user?[['mine','Mine'],['all','Everyone (owner view)']].map(([k,l])=>`<button type="button" data-s="${k}" aria-pressed="${st.scope===k}">${l}</button>`).join(''):'';
+  $('flt').innerHTML=FLT.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${st.filter===k}">${l} ${k==='all'?base.length:base.filter(b=>b.status===k).length}</button>`).join('');
+  const q=st.q.toLowerCase();
+  const rows=base.filter(b=>(st.filter==='all'||b.status===st.filter)&&(!q||[b.id,b.name,b.phone,b.area].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.date+a.slot).localeCompare(b.date+b.slot));
+  $('blist').innerHTML=rows.length?rows.map(b=>{
+    const pill=b.status==='done'?'<span class="pill done">Done</span>':b.status==='cancelled'?'<span class="pill cx">Cancelled</span>':'<span class="pill up">Upcoming</span>';
+    const acts=b.status==='upcoming'?`<button class="btn ghost" data-act="done" data-id="${esc(b.id)}">Mark done</button><button class="btn ghost" data-act="cancelled" data-id="${esc(b.id)}">Cancel</button>`:'';
+    const s=SVC[b.svc]||SVC.plumbing,dt=fromKey(b.date);
+    return `<article class="bk"><div class="when"><b>${esc(dt.getDate())} ${esc(dt.toLocaleDateString('en-IN',{month:'short'}))}</b><span>${esc(dt.toLocaleDateString('en-IN',{weekday:'long'}))}</span><br><span>${esc(slotLabel(b.slot))}</span></div><div><h3><span class="${s.cls}">${s.name}</span> · ${esc(b.job)}</h3><p><strong>${esc(b.name)}</strong> · +91 ${esc(b.phone)} · ${esc(b.id)}</p><p>${esc(b.addr)}${b.area?', '+esc(b.area):''} ${esc(b.pin)}</p>${b.note?`<p>“${esc(b.note)}”</p>`:''}<p>Worker <a href="#worker-${encodeURIComponent(b.worker||'')}"><strong>${esc(b.workerName)}</strong></a> · estimate <span class="price">${inr((+b.price||0)+(+b.fee||0))}</span></p></div><div class="acts">${pill}${acts}</div></article>`}).join('')
+  :`<div class="empty">${base.length?'No bookings match this filter.':(mine?'You have no bookings yet. ':'No bookings yet. ')+'<a href="#book">Book a job</a>'}</div>`;
+  $('mode').textContent=(user?'':'Log in to see only your own bookings. ')+(mode==='db'?'Bookings are saved online.':'Bookings are saved in this browser only for now.');
+}
+$('flt').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){st.filter=b.dataset.f;renderList()}});
+$('scope').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){st.scope=b.dataset.s;renderList()}});
+$('q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
+$('blist').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;b.disabled=true;try{await setStatus(b.dataset.id,b.dataset.act)}catch(err){b.disabled=false}});
+
+const VIEWS={login:'vLogin',workers:'vWorkers',profile:'vProfile',book:'vBook',bookings:'vList'};
+function current(){const h=location.hash.slice(1);if(h.startsWith('worker-'))return['profile',h.slice(7)];return[VIEWS[h]&&h!=='profile'?h:'book']}
+function route(){
+  const [v,arg]=current();
+  for(const [k,id] of Object.entries(VIEWS))$(id).classList.toggle('hide',k!==v);
+  $('hero').classList.toggle('hide',v!=='book');
+  const tab={workers:'tW',profile:'tW',book:'tB',bookings:'tL',login:'tA'}[v];
+  for(const t of ['tW','tB','tL','tA'])$(t).setAttribute('aria-current',t===tab?'page':'false');
+  if(v==='profile')renderProfile(arg);else if(v==='workers')renderWorkers();else if(v==='bookings')renderList();else if(v==='login')renderLogin();else renderBook();
+  window.scrollTo(0,0);
+}
+function renderAll(){fixSlot();renderLogin();renderBook();renderList();const [v,arg]=current();if(v==='workers')renderWorkers();if(v==='profile')renderProfile(arg)}
+window.addEventListener('hashchange',route);
+renderAll();route();
+
+(async()=>{
+  try{
+    const d=await window.claude?.use?.('db');if(!d)return;
+    db=d;
+    d.collection('bookings').onSnapshot(snap=>{mode='db';bookings=snap.docs.map(x=>({...x.data()}));renderAll()},()=>{db=null;mode='local'});
+  }catch(e){db=null}
+})();
+}
+</script>
+</body>
+</html>
